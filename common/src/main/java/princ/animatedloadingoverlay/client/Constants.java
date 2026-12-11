@@ -22,15 +22,15 @@ public class Constants {
     public static final int COLS = 4;
     public static final int ROWS = 8;
     public static final int FRAMES_PER_SHEET = COLS * ROWS;
-    public static final int SHEET_COUNT = 5;
+    public static final int SHEETS = 5;
     public static final int SHEET_WIDTH = COLS * FRAME_WIDTH;
     public static final int SHEET_HEIGHT = ROWS * FRAME_HEIGHT;
 
-    public static final Identifier[] SHEETS = new Identifier[SHEET_COUNT];
+    public static final Identifier[] SHEET = new Identifier[SHEETS];
 
     static {
-        for (int i = 0; i < SHEET_COUNT; i++) {
-            SHEETS[i] = withDefaultNamespace("textures/gui/title/" + (i + 1) + ".png");
+        for (int i = 0; i < SHEETS; i++) {
+            SHEET[i] = withDefaultNamespace("textures/gui/title/" + (i + 1) + ".png");
         }
     }
 

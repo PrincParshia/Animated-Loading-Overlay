@@ -2,6 +2,7 @@ package princ.animatedloadingoverlay.client.mixin.pack.resources;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleReloadInstance;
@@ -20,19 +21,19 @@ import java.util.concurrent.Executor;
 public class SimpleReloadInstanceMixin implements SimpleReloadInstanceDuck {
 
     @Unique
-    private PreparationBarrier animatedLoadingOverlay$initialTask;
+    CompletableFuture<Unit> animatedLoadingOverlay$initialTask = new CompletableFuture<>();
 
     @Unique
-    private boolean animatedLoadingOverlay$animationFinished;
+    boolean animatedLoadingOverlay$finished;
 
     @Override
-    public boolean animatedLoadingOverlay$animationFinished() {
-        return this.animatedLoadingOverlay$animationFinished;
+    public boolean animatedLoadingOverlay$finished() {
+        return this.animatedLoadingOverlay$finished;
     }
 
     @Override
-    public void animatedLoadingOverlay$animationFinished(boolean finished) {
-        this.animatedLoadingOverlay$animationFinished = finished;
+    public void animatedLoadingOverlay$finished(boolean finished) {
+        this.animatedLoadingOverlay$finished = finished;
 
         if (finished) {
             this.animatedLoadingOverlay$initialTask.complete(Unit.INSTANCE);
@@ -46,11 +47,10 @@ public class SimpleReloadInstanceMixin implements SimpleReloadInstanceDuck {
                     target = "Lnet/minecraft/server/packs/resources/SimpleReloadInstance;prepareTasks(Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Lnet/minecraft/server/packs/resources/ResourceManager;Ljava/util/List;Lnet/minecraft/server/packs/resources/SimpleReloadInstance$StateFactory;Ljava/util/concurrent/CompletableFuture;)Ljava/util/concurrent/CompletableFuture;"
             )
     )
-    <S> CompletableFuture<List<S>> animatedLoadingOverlay$delayPreparation(SimpleReloadInstance<S> reloadInstance, Executor taskExecutor, Executor mainThreadExecutor, ResourceManager resourceManager, List<PreparableReloadListener> listeners, @Coerce Object stateFactory, CompletableFuture<?> initialTask, Operation<CompletableFuture<List<S>>> original) {
-        if (initialTask instanceof PreparationBarrier) {
-            this.animatedLoadingOverlay$initialTask = (PreparationBarrier) initialTask;
-            return initialTask.thenCompose(ignored -> original.call(reloadInstance, taskExecutor, mainThreadExecutor, resourceManager, listeners, stateFactory, initialTask));
+    <S> CompletableFuture<List<S>> animatedLoadingOverlay$delayPrepareTasks(SimpleReloadInstance<S> reloadInstance, Executor taskExecutor, Executor mainThreadExecutor, ResourceManager resourceManager, List<PreparableReloadListener> listeners, @Coerce Object stateFactory, CompletableFuture<?> initialTask, Operation<CompletableFuture<List<S>>> prepareTasks) {
+        if (initialTask == Minecraft.RESOURCE_RELOAD_INITIAL_TASK) {
+            return this.animatedLoadingOverlay$initialTask.thenCompose(unit -> prepareTasks.call(reloadInstance, taskExecutor, mainThreadExecutor, resourceManager, listeners, stateFactory, initialTask));
         }
-        return original.call(reloadInstance, taskExecutor, mainThreadExecutor, resourceManager, listeners, stateFactory, initialTask);
+        return prepareTasks.call(reloadInstance, taskExecutor, mainThreadExecutor, resourceManager, listeners, stateFactory, initialTask);
     }
 }

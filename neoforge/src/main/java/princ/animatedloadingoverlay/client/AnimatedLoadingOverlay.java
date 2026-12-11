@@ -8,5 +8,6 @@ import net.neoforged.fml.common.Mod;
 public class AnimatedLoadingOverlay {
 
     public AnimatedLoadingOverlay(IEventBus eventBus) {
+
     }
 }

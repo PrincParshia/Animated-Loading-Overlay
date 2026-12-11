@@ -9,7 +9,7 @@ import javax.sound.sampled.*;
 import java.io.BufferedInputStream;
 import java.io.InputStream;
 
-public class SoundInstance {
+public class LoadingOverlaySoundInstance {
     public Clip clip;
 
     public void play() {
@@ -30,12 +30,12 @@ public class SoundInstance {
                 float uiVolume = minecraft.options.getSoundSourceVolume(SoundSource.UI);
                 float linearVolume = masterVolume * uiVolume;
 
-                if (linearVolume <= 0.0001F) {
+                if (linearVolume == 0.0F) {
                     volume.setValue(volume.getMinimum());
                     return;
                 }
 
-                float dB = Mth.clamp((float) (20.0F * Math.log10(linearVolume)), volume.getMinimum(), volume.getMaximum());
+                float dB = Mth.clampedLerp((float) (20.0F * Math.log10(linearVolume)), volume.getMinimum(), volume.getMaximum());
                 volume.setValue(dB);
 
                 this.clip = clip;
